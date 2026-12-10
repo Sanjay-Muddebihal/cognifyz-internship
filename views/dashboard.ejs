@@ -8,19 +8,36 @@
 <body class="bg-light">
     <div class="container mt-5">
         <div class="card shadow p-4 mx-auto" style="max-width: 600px;">
-            <h1 class="text-success">Hello, <%= user %>! 🎉</h1>
-            <p>Your email is: <strong><%= email %></strong></p>
-            <a href="/" class="btn btn-secondary mt-3">Go Back</a>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="text-success mb-0">Hello, <%= user %>! 🎉</h1>
+                <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+            </div>
+            
+            <p class="text-muted">You are securely logged in via MongoDB.</p>
 
             <hr class="my-4">
 
-            <h3>Registered Users (API Demo):</h3>
-            <button id="fetch-btn" class="btn btn-success mb-3">Fetch Users</button>
-            <ul id="user-list" class="list-group"></ul>
+            <!-- Task 5: Fetch Internal API (Database Users) -->
+            <h4>Registered Users (Database):</h4>
+            <button id="fetch-btn" class="btn btn-success mb-3">Fetch Database Users</button>
+            <ul id="user-list" class="list-group mb-4"></ul>
+
+            <hr class="my-4">
+
+            <!-- Task 7: Fetch External API (GitHub) -->
+            <h4>GitHub API Search (External API)</h4>
+            <div class="input-group mb-3">
+                <input type="text" id="github-user" class="form-control" placeholder="Enter GitHub username (e.g., torvalds)">
+                <button id="github-btn" class="btn btn-dark">Search</button>
+            </div>
+            <div id="github-result" class="alert alert-info d-none"></div>
+
         </div>
     </div>
 
     <script>
+        // Task 5: Fetch Internal API
         document.getElementById('fetch-btn').addEventListener('click', () => {
             fetch('/api/users')
                 .then(response => response.json())
@@ -30,11 +47,34 @@
                     data.forEach(user => {
                         const li = document.createElement('li');
                         li.className = 'list-group-item';
-                        li.textContent = `${user.name} - ${user.role}`;
+                        li.textContent = `${user.username} (${user.email})`;
                         list.appendChild(li);
                     });
-                })
-                .catch(error => console.error('Error:', error));
+                });
+        });
+
+        // Task 7: Fetch External API
+        document.getElementById('github-btn').addEventListener('click', () => {
+            const username = document.getElementById('github-user').value;
+            if(!username) return;
+
+            const resultDiv = document.getElementById('github-result');
+            resultDiv.classList.remove('d-none');
+            resultDiv.innerHTML = 'Loading...';
+
+            fetch(`/api/github/${username}`)
+                .then(res => res.json())
+                .then(data => {
+                    if(data.error) {
+                        resultDiv.innerHTML = `<span class="text-danger">${data.error}</span>`;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <strong>Name:</strong> ${data.name} <br>
+                            <strong>Public Repos:</strong> ${data.public_repos} <br>
+                            <strong>Followers:</strong> ${data.followers}
+                        `;
+                    }
+                });
         });
     </script>
 </body>
